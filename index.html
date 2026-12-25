@@ -223,9 +223,11 @@ function toAvro(text) {
       result += "n";
     } else if (ch === "ঃ") {
       result += "h";
-    } else {
-      result += ch;
-    }
+    } else if (ch === "।") {
+    result += ".";
+} else {
+    result += ch;
+      }
   }
 
   return result;
