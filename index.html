@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087b55">
+<title>আমার অভ্র | Bangla Converter</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,sans-serif;
+  background:#f0f7f4;
+  color:#153b30;
+}
+header{
+  background:#087b55;
+  color:white;
+  padding:27px 18px;
+  text-align:center;
+}
+header h1{margin:0;font-size:28px}
+header p{margin:7px 0 0}
+.container{
+  max-width:600px;
+  margin:22px auto;
+  padding:0 15px;
+}
+.card{
+  background:white;
+  padding:18px;
+  border-radius:18px;
+  margin-bottom:16px;
+  box-shadow:0 4px 18px #1233;
+}
+.tabs{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+}
+button{
+  border:0;
+  padding:13px 10px;
+  border-radius:11px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+}
+.tab{background:#e7f2ed;color:#245b46}
+.tab.active{background:#087b55;color:white}
+label{display:block;font-weight:700;margin:14px 0 9px}
+textarea{
+  width:100%;
+  min-height:130px;
+  resize:vertical;
+  border:1px solid #cbdcd3;
+  border-radius:12px;
+  padding:14px;
+  font-size:19px;
+  outline:none;
+  font-family:inherit;
+}
+textarea:focus{border-color:#087b55}
+.output{
+  background:#f0f7f4;
+  min-height:100px;
+  padding:15px;
+  border-radius:12px;
+  font-size:21px;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+.actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:13px;
+}
+.primary{background:#087b55;color:white}
+.secondary{background:#e7f2ed;color:#15543d}
+.swap{
+  width:100%;
+  margin:12px 0;
+  background:#d9eee5;
+  color:#087b55;
+}
+.note{
+  font-size:13px;
+  color:#64766d;
+  line-height:1.7;
+}
+footer{text-align:center;color:#71847a;padding:20px;font-size:13px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>আমার অভ্র</h1>
+  <p>বাংলা ↔ Avro Converter</p>
+</header>
+
+<main class="container">
+  <section class="card">
+    <div class="tabs">
+      <button class="tab active" id="toBanglaTab">
+        অভ্র → বাংলা
+      </button>
+      <button class="tab" id="toAvroTab">
+        বাংলা → অভ্র
+      </button>
+    </div>
+
+    <button class="swap" id="swapBtn">
+      ⇅ রূপান্তরের দিক পরিবর্তন
+    </button>
+
+    <label id="inputLabel">অভ্র রোমান লিখুন</label>
+    <textarea id="inputText"
+      placeholder="যেমন: ami banglay gan gai"
+      spellcheck="false"></textarea>
+
+    <label>রূপান্তরের ফলাফল</label>
+    <div class="output" id="outputText">
+      এখানে ফলাফল দেখা যাবে
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="copyBtn">ফলাফল কপি</button>
+      <button class="secondary" id="clearBtn">সব মুছুন</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <b>কীভাবে ব্যবহার করবে?</b>
+    <p class="note">
+      ১. অভ্র → বাংলা নির্বাচন করে ইংরেজি অক্ষরে বাংলা লেখো।<br>
+      ২. বাংলা → অভ্র নির্বাচন করে বাংলা লেখো।<br>
+      ৩. ফলাফল স্বয়ংক্রিয়ভাবে তৈরি হবে।<br>
+      ৪. কপি বাটনে চাপ দিয়ে ফলাফল কপি করো।
+    </p>
+  </section>
+
+  <section class="card note">
+    <b>তথ্য:</b> Avro Phonetic ইঞ্জিনের মাধ্যমে বাংলা তৈরি হয়।
+    বাংলা থেকে অভ্র রূপান্তর উচ্চারণভিত্তিক আনুমানিক পদ্ধতি।
+    তাই সব শব্দের বানান হুবহু এক নাও হতে পারে।
+  </section>
+</main>
+
+<footer>আমার অভ্র © 2026</footer>
+
+<script type="module">
+import {
+  toBangla
+} from "https://cdn.jsdelivr.net/npm/@subhesadek/avro-phonetic/+esm";
+
+const input = document.getElementById("inputText");
+const output = document.getElementById("outputText");
+const banglaTab = document.getElementById("toBanglaTab");
+const avroTab = document.getElementById("toAvroTab");
+const inputLabel = document.getElementById("inputLabel");
+
+let mode = "bangla";
+
+function isConsonant(ch) {
+  return /[ক-হড়ঢ়য়ৎ]/.test(ch);
+}
+
+const independent = {
+  "অ":"o","আ":"a","ই":"i","ঈ":"ii","উ":"u",
+  "ঊ":"uu","ঋ":"rri","এ":"e","ঐ":"oi",
+  "ও":"o","ঔ":"ou"
+};
+
+const consonants = {
+  "ক":"k","খ":"kh","গ":"g","ঘ":"gh","ঙ":"ng",
+  "চ":"ch","ছ":"chh","জ":"j","ঝ":"jh","ঞ":"n",
+  "ট":"T","ঠ":"Th","ড":"D","ঢ":"Dh","ণ":"N",
+  "ত":"t","থ":"th","দ":"d","ধ":"dh","ন":"n",
+  "প":"p","ফ":"ph","ব":"b","ভ":"bh","ম":"m",
+  "য":"j","র":"r","ল":"l","শ":"sh","ষ":"Sh",
+  "স":"s","হ":"h","ড়":"r","ঢ়":"rh","য়":"y",
+  "ৎ":"t","ং":"ng","ঃ":"h","ঁ":"n"
+};
+
+const signs = {
+  "া":"a","ি":"i","ী":"ii","ু":"u","ূ":"uu",
+  "ৃ":"rri","ে":"e","ৈ":"oi","ো":"o","ৌ":"ou"
+};
+
+function toAvro(text) {
+  const chars = Array.from(text);
+  let result = "";
+
+  for (let i=0; i<chars.length; i++) {
+    const ch = chars[i];
+    const next = chars[i+1];
+
+    if (independent[ch]) {
+      result += independent[ch];
+    } else if (consonants[ch] && ch !== "ং" &&
+               ch !== "ঃ" && ch !== "ঁ") {
+      result += consonants[ch];
+
+      if (next === "্") {
+        i++;
+      } else if (signs[next]) {
+        result += signs[next];
+        i++;
+      } else if (isConsonant(next)) {
+        result += "o";
+      }
+    } else if (signs[ch]) {
+      result += signs[ch];
+    } else if (ch === "্") {
+      continue;
+    } else if (ch === "ং") {
+      result += "ng";
+    } else if (ch === "ঁ") {
+      result += "n";
+    } else if (ch === "ঃ") {
+      result += "h";
+    } else {
+      result += ch;
+    }
+  }
+
+  return result;
+}
+
+function convert() {
+  const value = input.value;
+
+  if (!value.trim()) {
+    output.textContent = "এখানে ফলাফল দেখা যাবে";
+    return;
+  }
+
+  try {
+    output.textContent =
+      mode === "bangla"
+      ? toBangla(value)
+      : toAvro(value);
+  } catch (error) {
+    output.textContent = "রূপান্তর করা যায়নি। আবার চেষ্টা করো।";
+    console.error(error);
+  }
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  input.value = "";
+  output.textContent = "এখানে ফলাফল দেখা যাবে";
+
+  banglaTab.classList.toggle("active", mode === "bangla");
+  avroTab.classList.toggle("active", mode === "avro");
+
+  inputLabel.textContent =
+    mode === "bangla"
+    ? "অভ্র রোমান লিখুন"
+    : "বাংলা লিখুন";
+
+  input.placeholder =
+    mode === "bangla"
+    ? "যেমন: ami banglay gan gai"
+    : "যেমন: আমি বাংলায় গান গাই";
+}
+
+banglaTab.addEventListener("click", () => setMode("bangla"));
+avroTab.addEventListener("click", () => setMode("avro"));
+
+document.getElementById("swapBtn").addEventListener("click", () => {
+  setMode(mode === "bangla" ? "avro" : "bangla");
+});
+
+input.addEventListener("input", convert);
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  input.value = "";
+  output.textContent = "এখানে ফলাফল দেখা যাবে";
+  input.focus();
+});
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const result = output.textContent;
+
+  if (!input.value.trim()) {
+    alert("আগে কিছু লিখুন!");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(result);
+    alert("ফলাফল কপি হয়েছে!");
+  } catch (error) {
+    alert("কপি করা যায়নি। HTTPS পেজে আবার চেষ্টা করুন।");
+  }
+});
+</script>
+
+</body>
+</html>
